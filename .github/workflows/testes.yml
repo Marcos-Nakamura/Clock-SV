@@ -1,0 +1,30 @@
+# Testes automáticos de nível 1: rodam a cada alteração enviada ao GitHub.
+# Também gera o programa para Windows (não precisa instalar nada para usar).
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Compilar
+        run: dotnet build ServidorClock.sln --configuration Release
+      - name: Rodar os testes
+        run: dotnet run --project tests/Ensaios --configuration Release --no-build
+      - name: Gerar o programa
+        run: dotnet publish src/Server --configuration Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publicado
+      - name: Guardar o programa gerado
+        uses: actions/upload-artifact@v4
+        with:
+          name: ServidorClock-windows
+          path: app/publicado/
